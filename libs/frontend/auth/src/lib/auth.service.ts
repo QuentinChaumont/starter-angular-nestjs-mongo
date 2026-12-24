@@ -1,4 +1,5 @@
 import { HttpClient } from '@angular/common/http';
+import { DOCUMENT } from '@angular/common';
 import { Injectable, inject } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { API_BASE_URL, ME_ENDPOINT } from '@org/frontend-core';
@@ -43,6 +44,7 @@ export class AuthService {
   private readonly base = inject(API_BASE_URL);
   private readonly meEndpoint = inject(ME_ENDPOINT);
   private readonly store = inject(AuthStore);
+  private readonly document = inject(DOCUMENT);
   /** Optional: only present when the `frontend-i18n` brick is installed. */
   private readonly transloco = inject(TranslocoService, { optional: true });
 
@@ -203,5 +205,10 @@ export class AuthService {
     return redirectTo
       ? `${url}?redirectTo=${encodeURIComponent(redirectTo)}`
       : url;
+  }
+
+  /** Full-page navigation to a provider's login flow (SSO auto-redirect). */
+  startOidcLogin(provider: OidcProviderInfo, redirectTo?: string): void {
+    this.document.location.assign(this.oidcLoginUrl(provider, redirectTo));
   }
 }

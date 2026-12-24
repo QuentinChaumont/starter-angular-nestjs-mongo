@@ -197,6 +197,12 @@ export interface OidcProviderInfo {
    * (`/auth/oidc/:id/login`) — the SPA prepends its configured API base.
    */
   loginUrl: string;
+  /**
+   * SSO: the login page sends the browser straight to this provider instead
+   * of showing the form (`/login?local=1` keeps the form). Only the Entra ID
+   * preset sets it.
+   */
+  autoRedirect?: boolean;
 }
 
 /**

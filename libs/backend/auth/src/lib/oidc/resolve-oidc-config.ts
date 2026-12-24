@@ -3,6 +3,7 @@ import {
   DEFAULT_SCOPES,
   sharedProviderConfig,
 } from './oidc-provider-defaults';
+import { resolveEntraProvider } from './providers/entra';
 import { resolveGoogleProvider } from './providers/google';
 import { resolveKeycloakProvider } from './providers/keycloak';
 
@@ -24,6 +25,13 @@ export interface ResolvedOidcConfig {
   requireVerifiedEmail: boolean;
   /** Dot-path to a `string[]` claim to map onto the local user's roles. */
   rolesClaim?: string;
+  /**
+   * Claim read as the email when `email` is absent (Entra ID only sends
+   * `email` for accounts with a mailbox; `preferred_username` holds the UPN).
+   */
+  emailFallbackClaim?: string;
+  /** The login page sends the browser straight to this provider (SSO). */
+  autoRedirect?: boolean;
 }
 
 /**
@@ -66,7 +74,8 @@ function resolveGenericProvider(
  * configures none gets an empty array (local login stays untouched).
  *
  * Fixed slots (V2.2): the generic provider (`OIDC_*`), then the Google
- * preset (`OIDC_GOOGLE_*`), then the Keycloak preset (`OIDC_KEYCLOAK_*`).
+ * preset (`OIDC_GOOGLE_*`), then the Keycloak preset (`OIDC_KEYCLOAK_*`),
+ * then the Microsoft Entra ID preset (`OIDC_ENTRA_*`).
  */
 export function resolveOidcProviders(
   config: AppConfigService,
@@ -86,6 +95,11 @@ export function resolveOidcProviders(
   const keycloak = resolveKeycloakProvider(config);
   if (keycloak) {
     providers.push(keycloak);
+  }
+
+  const entra = resolveEntraProvider(config);
+  if (entra) {
+    providers.push(entra);
   }
 
   return providers;

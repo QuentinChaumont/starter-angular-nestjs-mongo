@@ -81,7 +81,8 @@ export class OidcCallback {
     }
 
     if (!token) {
-      void this.router.navigate(['/login']);
+      // `local=1`: a failed SSO round-trip must not auto-redirect again (loop).
+      void this.router.navigate(['/login'], { queryParams: { local: 1 } });
       return;
     }
 
@@ -90,7 +91,7 @@ export class OidcCallback {
       next: () => void this.router.navigateByUrl(this.redirectTo),
       error: () => {
         this.store.reset();
-        void this.router.navigate(['/login']);
+        void this.router.navigate(['/login'], { queryParams: { local: 1 } });
       },
     });
   }

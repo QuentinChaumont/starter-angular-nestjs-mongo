@@ -98,7 +98,7 @@ retention isn't installed or configured.
 ### `auth`
 
 - **Requires:** `mongo` + a `user` entity with `--crud`.
-- **Lib:** `libs/backend/auth` (`@org/backend-auth`) — JWT login, refresh-token rotation + reuse detection, double-submit CSRF, OIDC (generic / Google / Keycloak), connected identities, sessions/devices, TOTP 2FA. Authz primitives (`JwtAuthGuard`, `RolesGuard`, `@Roles`, `@CurrentUser`) live in `backend-core` and are bound globally by `AuthModule`.
+- **Lib:** `libs/backend/auth` (`@org/backend-auth`) — JWT login, refresh-token rotation + reuse detection, double-submit CSRF, OIDC (generic / Google / Keycloak / Microsoft Entra ID with SSO auto-redirect), connected identities, sessions/devices, TOTP 2FA. Authz primitives (`JwtAuthGuard`, `RolesGuard`, `@Roles`, `@CurrentUser`) live in `backend-core` and are bound globally by `AuthModule`.
 - **Also pulls:** `libs/backend/testing`.
 - **npm:** `@nestjs/jwt`, `@nestjs/passport`, `passport`, `passport-jwt`, `openid-client`, `qrcode`, `class-validator`.
 - **Wiring:**

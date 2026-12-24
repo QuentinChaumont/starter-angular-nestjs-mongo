@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
+  effect,
   inject,
   signal,
 } from '@angular/core';
@@ -38,6 +39,12 @@ import { AuthShell } from '../ui/auth-shell';
   template: `
     @if (pendingToken(); as token) {
       <lib-two-factor-prompt [pendingToken]="token" [redirectTo]="redirectTo" />
+    } @else if (ssoProvider(); as sso) {
+      <lib-auth-shell class="login">
+        <p class="login__sso" role="status">
+          {{ 'auth.login.redirecting' | transloco: { provider: sso.label } }}
+        </p>
+      </lib-auth-shell>
     } @else {
     <lib-auth-shell class="login">
       <h1>{{ 'auth.login.title' | transloco }}</h1>
@@ -178,6 +185,10 @@ import { AuthShell } from '../ui/auth-shell';
       width: 18px;
       height: 18px;
     }
+    .login__sso {
+      margin: 0;
+      text-align: center;
+    }
     .login__create {
       font-size: 0.8125rem;
       text-align: center;
@@ -208,6 +219,27 @@ export class LoginPage {
   protected readonly oidcProviders = toSignal(this.auth.oidcProviders(), {
     initialValue: [] as OidcProviderInfo[],
   });
+
+  /**
+   * SSO: `/login?local=1` (set after a logout or a failed SSO callback, and
+   * usable by hand for a local admin account) keeps the form on screen.
+   */
+  private readonly localLogin =
+    this.route.snapshot.queryParamMap.has('local');
+
+  /** The provider the page is redirecting to (SSO), if any. */
+  protected readonly ssoProvider = signal<OidcProviderInfo | null>(null);
+
+  constructor() {
+    effect(() => {
+      const sso = this.oidcProviders().find((p) => p.autoRedirect);
+      if (!sso || this.localLogin || this.ssoProvider()) {
+        return;
+      }
+      this.ssoProvider.set(sso);
+      this.auth.startOidcLogin(sso, this.redirectTo);
+    });
+  }
 
   protected readonly registrationEnabled = toSignal(
     this.auth.registrationEnabled(),

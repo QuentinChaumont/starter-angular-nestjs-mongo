@@ -23,6 +23,7 @@ export const fr: TranslationShape = {
       createAccount: 'Créer un compte',
       orContinueWith: 'Ou continuer avec',
       with: 'Se connecter avec {{ provider }}',
+      redirecting: 'Redirection vers {{ provider }}…',
       invalid: 'E-mail ou mot de passe invalide',
     },
     register: {

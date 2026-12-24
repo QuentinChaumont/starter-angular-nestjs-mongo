@@ -53,9 +53,11 @@ describe('OidcCallback', () => {
     expect(navigateByUrl).toHaveBeenCalledWith('/app/x');
   });
 
-  it('routes to /login when the fragment has no token', () => {
+  it('routes to the local /login form when the fragment has no token', () => {
     const { navigate } = configure('#error=access_denied');
     TestBed.createComponent(OidcCallback);
-    expect(navigate).toHaveBeenCalledWith(['/login']);
+    expect(navigate).toHaveBeenCalledWith(['/login'], {
+      queryParams: { local: 1 },
+    });
   });
 });

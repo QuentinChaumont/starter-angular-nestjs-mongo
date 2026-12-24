@@ -52,9 +52,11 @@ describe('UserMenu', () => {
     );
   });
 
-  it('signs out then routes to /login', () => {
+  it('signs out then routes to the local /login form', () => {
     build().signOut();
     expect(logout).toHaveBeenCalled();
-    expect(navigate).toHaveBeenCalledWith(['/login']);
+    expect(navigate).toHaveBeenCalledWith(['/login'], {
+      queryParams: { local: 1 },
+    });
   });
 });

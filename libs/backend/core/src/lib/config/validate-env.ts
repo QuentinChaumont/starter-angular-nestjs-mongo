@@ -371,6 +371,41 @@ export function validateEnv(
     rawEnv['OIDC_KEYCLOAK_LABEL'],
     errors,
   );
+  const OIDC_ENTRA_TENANT_ID = parseOptionalString(
+    'OIDC_ENTRA_TENANT_ID',
+    rawEnv['OIDC_ENTRA_TENANT_ID'],
+    errors,
+  );
+  if (
+    OIDC_ENTRA_TENANT_ID !== undefined &&
+    ['common', 'organizations', 'consumers'].includes(
+      OIDC_ENTRA_TENANT_ID.toLowerCase(),
+    )
+  ) {
+    errors.push(
+      'OIDC_ENTRA_TENANT_ID must be a single tenant (GUID or domain), not a multi-tenant alias',
+    );
+  }
+  const OIDC_ENTRA_CLIENT_ID = parseOptionalString(
+    'OIDC_ENTRA_CLIENT_ID',
+    rawEnv['OIDC_ENTRA_CLIENT_ID'],
+    errors,
+  );
+  const OIDC_ENTRA_CLIENT_SECRET = parseOptionalString(
+    'OIDC_ENTRA_CLIENT_SECRET',
+    rawEnv['OIDC_ENTRA_CLIENT_SECRET'],
+    errors,
+  );
+  const OIDC_ENTRA_LABEL = parseOptionalString(
+    'OIDC_ENTRA_LABEL',
+    rawEnv['OIDC_ENTRA_LABEL'],
+    errors,
+  );
+  const OIDC_ENTRA_AUTO_REDIRECT = parseOptionalBoolean(
+    'OIDC_ENTRA_AUTO_REDIRECT',
+    rawEnv['OIDC_ENTRA_AUTO_REDIRECT'],
+    errors,
+  );
 
   const SMTP_URL = parseOptionalString('SMTP_URL', rawEnv['SMTP_URL'], errors);
   const MAIL_FROM = parseOptionalString(
@@ -457,6 +492,15 @@ export function validateEnv(
       ? { OIDC_KEYCLOAK_ROLES_CLAIM }
       : {}),
     ...(OIDC_KEYCLOAK_LABEL !== undefined ? { OIDC_KEYCLOAK_LABEL } : {}),
+    ...(OIDC_ENTRA_TENANT_ID !== undefined ? { OIDC_ENTRA_TENANT_ID } : {}),
+    ...(OIDC_ENTRA_CLIENT_ID !== undefined ? { OIDC_ENTRA_CLIENT_ID } : {}),
+    ...(OIDC_ENTRA_CLIENT_SECRET !== undefined
+      ? { OIDC_ENTRA_CLIENT_SECRET }
+      : {}),
+    ...(OIDC_ENTRA_LABEL !== undefined ? { OIDC_ENTRA_LABEL } : {}),
+    ...(OIDC_ENTRA_AUTO_REDIRECT !== undefined
+      ? { OIDC_ENTRA_AUTO_REDIRECT }
+      : {}),
     ...(SMTP_URL !== undefined ? { SMTP_URL } : {}),
     ...(MAIL_FROM !== undefined ? { MAIL_FROM } : {}),
     ...(MAIL_PREVIEW_DIR !== undefined ? { MAIL_PREVIEW_DIR } : {}),

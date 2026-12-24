@@ -25,6 +25,7 @@ export const en = {
       createAccount: 'Create an account',
       orContinueWith: 'Or continue with',
       with: 'Sign in with {{ provider }}',
+      redirecting: 'Redirecting to {{ provider }}…',
       invalid: 'Invalid email or password',
     },
     register: {

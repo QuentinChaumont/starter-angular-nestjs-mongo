@@ -198,6 +198,48 @@ created — later logins do not re-sync (the local role CRUD is the source of
 truth after that). No CI/E2E — needs an external Keycloak; verify once
 manually against `quay.io/keycloak/keycloak`.
 
+### Microsoft Entra ID preset (SSO)
+
+Sign-in with the organisation's Microsoft accounts (the corporate AD synced
+to Entra ID). **Once it is configured, the login page redirects straight to
+Microsoft**: a user already signed in to Microsoft 365 (or on an
+Entra-joined Windows PC) lands in the app without typing anything.
+
+| Variable                   | Required  | Default     | Notes                                                        |
+| -------------------------- | --------- | ----------- | ------------------------------------------------------------ |
+| `OIDC_ENTRA_TENANT_ID`     | to enable | —           | Tenant GUID or verified domain; `common` / `organizations` / `consumers` are rejected at boot |
+| `OIDC_ENTRA_CLIENT_ID`     | to enable | —           | _Application (client) ID_ of the App registration            |
+| `OIDC_ENTRA_CLIENT_SECRET` | no        | —           | Needed for a _Web_ platform registration (recommended)        |
+| `OIDC_ENTRA_LABEL`         | no        | `Microsoft` | Login-button / "Redirecting to …" label                      |
+| `OIDC_ENTRA_AUTO_REDIRECT` | no        | `true`      | `false` = just a "Sign in with Microsoft" button             |
+
+Callback URI is derived from `OIDC_REDIRECT_URI` (id segment → `entra`), so
+set `OIDC_REDIRECT_URI` even for an Entra-only setup.
+
+**In Entra ID** (_App registrations_ → _New registration_):
+
+1. _Supported account types_: **this organizational directory only** (single
+   tenant).
+2. _Redirect URI_: platform **Web**,
+   `<api-origin>/api/auth/oidc/entra/callback`.
+3. _Certificates & secrets_ → new client secret → `OIDC_ENTRA_CLIENT_SECRET`.
+4. Scopes `openid profile email` need no admin consent.
+
+Entra-specific behaviour:
+
+- `requireVerifiedEmail` is **off** for this provider: Entra never sends
+  `email_verified`, and a single-tenant issuer only lets the organisation's
+  own, IT-managed accounts in.
+- The email is `email`, or the UPN (`preferred_username`) when the account
+  has no mailbox.
+- **Auto-redirect** (`autoRedirect: true` in `GET /auth/oidc/providers`):
+  the SPA's `/login` sends the browser to `/auth/oidc/entra/login`, keeping
+  `redirectTo`. `/login?local=1` keeps the form (local admin account); the
+  SPA adds it itself after a logout and after a failed SSO callback, so
+  neither loops back to Microsoft.
+- Logging out of the app does not log out of Microsoft (no RP-initiated
+  logout).
+
 ## Sessions & devices (V2.3 step 46)
 
 A "session" is a refresh-token **family** — every rotation stays in the
