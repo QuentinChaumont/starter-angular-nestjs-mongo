@@ -26,6 +26,12 @@ export interface OidcCallbackChecks {
 const asString = (value: unknown): string | undefined =>
   typeof value === 'string' ? value : undefined;
 
+/** A fallback claim (e.g. a UPN) is only used when it looks like an email. */
+const asEmail = (value: unknown): string | undefined =>
+  typeof value === 'string' && /^[^\s@]+@[^\s@]+$/.test(value)
+    ? value
+    : undefined;
+
 /**
  * Thin wrapper around `openid-client`: lazy provider discovery (cached per
  * provider id), PKCE Authorization-Code request building, and the callback
@@ -38,12 +44,16 @@ export class OidcService {
 
   constructor(private readonly config: AppConfigService) {}
 
-  /** Active providers, as `{ id, label }` — the login page renders one button each. */
-  listProviders(): { id: string; label: string }[] {
-    return resolveOidcProviders(this.config).map(({ id, label }) => ({
-      id,
-      label,
-    }));
+  /** Active providers, as `{ id, label }` (+ `autoRedirect` for the SSO
+   * one) — the login page renders one button each. */
+  listProviders(): { id: string; label: string; autoRedirect?: boolean }[] {
+    return resolveOidcProviders(this.config).map(
+      ({ id, label, autoRedirect }) => ({
+        id,
+        label,
+        ...(autoRedirect ? { autoRedirect: true } : {}),
+      }),
+    );
   }
 
   requireProvider(providerId: string): ResolvedOidcProvider {
@@ -132,7 +142,11 @@ export class OidcService {
     const claims = tokenSet.claims();
     return {
       sub: claims.sub,
-      email: asString(claims.email),
+      email:
+        asString(claims.email) ??
+        (provider.emailFallbackClaim
+          ? asEmail(claims[provider.emailFallbackClaim])
+          : undefined),
       emailVerified: claims.email_verified === true,
       givenName: asString(claims.given_name),
       familyName: asString(claims.family_name),

@@ -99,6 +99,9 @@ export class UserMenu {
   }
 
   protected signOut(): void {
-    this.auth.logout().subscribe(() => this.router.navigate(['/login']));
+    // `local=1`: don't let an SSO provider sign the user straight back in.
+    this.auth.logout().subscribe(() =>
+      this.router.navigate(['/login'], { queryParams: { local: 1 } }),
+    );
   }
 }

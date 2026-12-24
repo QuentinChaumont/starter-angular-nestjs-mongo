@@ -96,7 +96,9 @@ export class ProfileDangerZoneSection implements HasUnsavedChanges {
       this.deleteError.set(null);
       this.service.deleteAccount(password).subscribe({
         next: () => {
-          this.auth.logout().subscribe(() => this.router.navigate(['/login']));
+          this.auth.logout().subscribe(() =>
+            this.router.navigate(['/login'], { queryParams: { local: 1 } }),
+          );
         },
         error: (err: unknown) => {
           this.deleting.set(false);

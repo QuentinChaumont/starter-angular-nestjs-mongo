@@ -216,4 +216,19 @@ export class AppConfigService {
       label: this.configService.get('OIDC_KEYCLOAK_LABEL', { infer: true }),
     };
   }
+
+  /** Microsoft Entra ID preset config (see {@link oidc} for the shared bits). */
+  get oidcEntra() {
+    return {
+      tenantId: this.configService.get('OIDC_ENTRA_TENANT_ID', { infer: true }),
+      clientId: this.configService.get('OIDC_ENTRA_CLIENT_ID', { infer: true }),
+      clientSecret: this.configService.get('OIDC_ENTRA_CLIENT_SECRET', {
+        infer: true,
+      }),
+      label: this.configService.get('OIDC_ENTRA_LABEL', { infer: true }),
+      autoRedirect: this.configService.get('OIDC_ENTRA_AUTO_REDIRECT', {
+        infer: true,
+      }),
+    };
+  }
 }

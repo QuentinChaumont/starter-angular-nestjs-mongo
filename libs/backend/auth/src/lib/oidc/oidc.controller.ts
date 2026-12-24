@@ -28,10 +28,11 @@ export class OidcController {
 
   @Get('oidc/providers')
   providers(): OidcProviderInfo[] {
-    return this.oidc.listProviders().map(({ id, label }) => ({
+    return this.oidc.listProviders().map(({ id, label, autoRedirect }) => ({
       id,
       label,
       loginUrl: loginPath(id),
+      ...(autoRedirect ? { autoRedirect: true } : {}),
     }));
   }
 

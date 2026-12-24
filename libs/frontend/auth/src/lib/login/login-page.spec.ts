@@ -4,9 +4,10 @@ import {
   provideHttpClientTesting,
 } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { API_BASE_URL } from '@org/frontend-core';
 import { provideTranslocoTesting } from '@org/frontend-i18n';
+import { AuthService } from '../auth.service';
 import { LoginPage } from './login-page';
 
 describe('LoginPage', () => {
@@ -118,5 +119,56 @@ describe('LoginPage', () => {
     );
     expect(link).not.toBeNull();
     http.verify();
+  });
+
+  describe('SSO auto-redirect', () => {
+    const ENTRA = {
+      id: 'entra',
+      label: 'Microsoft',
+      loginUrl: '/auth/oidc/entra/login',
+      autoRedirect: true,
+    };
+
+    const render = (query: Record<string, string> = {}) => {
+      if (Object.keys(query).length) {
+        TestBed.overrideProvider(ActivatedRoute, {
+          useValue: {
+            snapshot: { queryParamMap: convertToParamMap(query) },
+          },
+        });
+      }
+      const start = jest
+        .spyOn(TestBed.inject(AuthService), 'startOidcLogin')
+        .mockImplementation(() => undefined);
+      const fixture = TestBed.createComponent(LoginPage);
+      fixture.detectChanges();
+      const http = TestBed.inject(HttpTestingController);
+      http.expectOne('/api/auth/oidc/providers').flush([ENTRA]);
+      http.expectOne('/api/auth/registration').flush({ enabled: false });
+      fixture.detectChanges();
+      TestBed.tick();
+      fixture.detectChanges();
+      http.verify();
+      return { fixture, start };
+    };
+
+    it('redirects to the auto-redirect provider, keeping redirectTo', () => {
+      const { fixture, start } = render({ redirectTo: '/app/x' });
+
+      expect(start).toHaveBeenCalledTimes(1);
+      expect(start).toHaveBeenCalledWith(ENTRA, '/app/x');
+      const html = fixture.nativeElement as HTMLElement;
+      expect(html.textContent).toContain('Redirecting to Microsoft');
+      expect(html.querySelector('input[type="password"]')).toBeNull();
+    });
+
+    it('keeps the form with ?local=1', () => {
+      const { fixture, start } = render({ local: '1' });
+
+      expect(start).not.toHaveBeenCalled();
+      const html = fixture.nativeElement as HTMLElement;
+      expect(html.querySelector('input[type="password"]')).not.toBeNull();
+      expect(html.textContent).toContain('Sign in with Microsoft');
+    });
   });
 });

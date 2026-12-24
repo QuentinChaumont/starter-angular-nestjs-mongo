@@ -88,6 +88,19 @@ export interface EnvironmentVariables {
   OIDC_KEYCLOAK_ROLES_CLAIM?: string;
   /** Overrides the "Keycloak" login-button label. */
   OIDC_KEYCLOAK_LABEL?: string;
+  /** Microsoft Entra ID (ex-Azure AD) preset. Active once tenant + client
+   * id are set; the secret is optional (public client + PKCE when omitted).
+   * The tenant must be a single tenant (GUID or verified domain), never
+   * `common` / `organizations` / `consumers`. The callback origin is taken
+   * from `OIDC_REDIRECT_URI` (segment swapped to `entra`). */
+  OIDC_ENTRA_TENANT_ID?: string;
+  OIDC_ENTRA_CLIENT_ID?: string;
+  OIDC_ENTRA_CLIENT_SECRET?: string;
+  /** Overrides the "Microsoft" login-button label. */
+  OIDC_ENTRA_LABEL?: string;
+  /** Send the login page straight to Entra ID (SSO) instead of showing the
+   * form (default `true` once the Entra preset is active). */
+  OIDC_ENTRA_AUTO_REDIRECT?: boolean;
   /** SMTP connection string. When set, the `mailer` brick delivers over
    * SMTP (needs the optional `nodemailer` package); otherwise it logs to
    * the console and writes `.eml` previews. */
@@ -146,6 +159,11 @@ export const ENVIRONMENT_VARIABLE_NAMES: readonly (keyof EnvironmentVariables)[]
     'OIDC_KEYCLOAK_CLIENT_SECRET',
     'OIDC_KEYCLOAK_ROLES_CLAIM',
     'OIDC_KEYCLOAK_LABEL',
+    'OIDC_ENTRA_TENANT_ID',
+    'OIDC_ENTRA_CLIENT_ID',
+    'OIDC_ENTRA_CLIENT_SECRET',
+    'OIDC_ENTRA_LABEL',
+    'OIDC_ENTRA_AUTO_REDIRECT',
     'SMTP_URL',
     'MAIL_FROM',
     'MAIL_PREVIEW_DIR',

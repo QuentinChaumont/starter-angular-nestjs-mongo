@@ -78,6 +78,23 @@ describe('validateEnv', () => {
     );
   });
 
+  it('parses the Entra ID preset and rejects a multi-tenant alias', () => {
+    expect(
+      validateEnv({
+        OIDC_ENTRA_TENANT_ID: 'contoso.com',
+        OIDC_ENTRA_CLIENT_ID: 'entra-id',
+        OIDC_ENTRA_AUTO_REDIRECT: 'false',
+      }),
+    ).toMatchObject({
+      OIDC_ENTRA_TENANT_ID: 'contoso.com',
+      OIDC_ENTRA_CLIENT_ID: 'entra-id',
+      OIDC_ENTRA_AUTO_REDIRECT: false,
+    });
+    expect(() => validateEnv({ OIDC_ENTRA_TENANT_ID: 'common' })).toThrow(
+      'OIDC_ENTRA_TENANT_ID must be a single tenant',
+    );
+  });
+
   it('accumulates multiple errors in a single message', () => {
     expect(() => validateEnv({ NODE_ENV: 'bogus', PORT: 'bogus' })).toThrow(
       /NODE_ENV must be one of[\s\S]*PORT must be an integer/,
