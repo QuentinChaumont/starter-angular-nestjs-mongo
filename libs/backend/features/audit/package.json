@@ -36,7 +36,7 @@
     "@org/backend-features-app-settings": "0.0.1",
     "@org/backend-features-user": "0.0.1",
     "@org/shared-contracts": "0.0.1",
-    "mongoose": "~9.9.5"
+    "mongoose": "~9.13.6"
   },
   "devDependencies": {
     "@nestjs/core": "^11.2.9",
